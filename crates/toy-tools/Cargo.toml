@@ -1,0 +1,28 @@
+[package]
+name = "ngy-toy-tools"
+version = "0.1.0"
+edition = "2024"
+description = "开发工具箱：时间戳、JSON、哈希、编码转换等本地工具"
+license = "Apache-2.0"
+
+[lib]
+name = "ngy_toy_tools"
+path = "src/lib.rs"
+
+[dependencies]
+# JSON 编辑器使用 gpui-kit 内置的 tree-sitter JSON 高亮与行号栏。
+gpui-kit = { version = "1.0.0", features = ["tree-sitter"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+crc32fast = "1"
+hex = "0.4"
+hmac = "0.12"
+md-5 = "0.10"
+serde_json = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+urlencoding = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+gpui-kit = { version = "1.0.0", features = ["test-support"] }

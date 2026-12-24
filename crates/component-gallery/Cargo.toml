@@ -1,0 +1,16 @@
+[package]
+name = "ngy-component-gallery"
+version = "0.1.0"
+edition = "2024"
+description = "GPUI Kit 组件示例：81 个组件的分类浏览与页内示例"
+license = "Apache-2.0"
+
+[lib]
+name = "ngy_component_gallery"
+path = "src/lib.rs"
+
+[dependencies]
+gpui-kit = "1.0.0"
+
+[dev-dependencies]
+gpui-kit = { version = "1.0.0", features = ["test-support"] }

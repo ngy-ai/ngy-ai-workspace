@@ -1,0 +1,24 @@
+[package]
+name = "ngy-min-action"
+version = "0.1.0"
+edition = "2024"
+description = "最小行动：目标、分类、任务、每日行动、复习调度与媒体附件"
+license = "Apache-2.0"
+
+[lib]
+name = "ngy_min_action"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+caseless = "0.2"
+chinese_holiday = { version = "2026.0.1", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+gpui-kit = "1.0.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+rodio = "0.23.0"
+rusqlite = { version = "0.44", features = ["backup", "bundled"] }
+tracing = "0.1"
+
+[dev-dependencies]
+gpui-kit = { version = "1.0.0", features = ["test-support"] }

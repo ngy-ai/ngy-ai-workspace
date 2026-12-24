@@ -1,0 +1,130 @@
+[package]
+name = "ngy-ai-workspace"
+version = "0.1.0"
+edition = "2024"
+description = "个人 Ngy 工作台：钉钉消息、最小行动、开发工具、组件示例与 GitHub 仓库收藏、发现与管理"
+license = "Apache-2.0"
+
+[lib]
+name = "ngy_ai_workspace"
+path = "src/lib.rs"
+
+[workspace]
+members = ["crates/min-action", "crates/toy-tools", "crates/component-gallery"]
+
+[[bin]]
+name = "ngy-ai-workspace"
+path = "src/main.rs"
+
+[features]
+# 供 `GPUI_KIT_DRIVER=stdin cargo run --features driver` 做真实窗口巡检与截图。
+driver = ["gpui-kit/driver"]
+
+[dependencies]
+# 桌面 UI：GPUI Kit（GPUI + gpui-component + 图标资源），版本与其它 ngy-* 项目保持一致。
+gpui-kit = "1.0.0"
+anyhow = "1"
+
+# 读取本机钉钉本地库：只读解密后的快照，不写原始数据。
+rusqlite = { version = "0.44", features = ["backup", "bundled"] }
+aes = "0.8"
+md-5 = "0.10"
+pbkdf2 = "0.12"
+sha1 = "0.10"
+base64 = "0.22"
+crc32fast = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# GitHub 收藏与发现：日期选择器、并行抓取、页面解析与阻塞 HTTP。
+jiff = "1"
+futures = "0.3"
+scraper = "0.24"
+ureq = "3"
+
+# S3 对象存储：AWS Signature V4、URL 解析与 ListObjectsV2 响应解析。
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+url = "2"
+quick-xml = "0.41"
+
+# 最小行动：目标 / 分类 / 任务、每日行动、复习调度与媒体附件。
+ngy-min-action = { path = "crates/min-action" }
+
+# 开发工具：时间戳、JSON、哈希、编码与文本转换。
+ngy-toy-tools = { path = "crates/toy-tools" }
+
+# 组件示例：GPUI Kit 81 个组件的分类浏览与页内示例。
+ngy-component-gallery = { path = "crates/component-gallery" }
+
+# 这里不起任何作用，只为打开 rust-embed 的 `debug-embed` 特性：
+# gpui-kit-assets 用 rust-embed 内嵌图标，rust-embed 在 debug 构建下默认
+# 「运行时从磁盘读」，算出的目录前缀与运行期路径对不上，导致 debug 版里所有图标
+# 都是空白的。特性在整个依赖图里合并，因此这里声明一次即可与 release 行为一致。
+rust-embed = { version = "8.13", default-features = false, features = ["debug-embed"] }
+
+# 只为了把 assets/icon.ico 嵌进 exe，非 Windows 平台不需要。
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+# Windows 任务栏角标：从 GPUI 窗口取 HWND，用 GDI 画数字图标后交给 ITaskbarList3。
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# 非 Windows 平台检查本地磁盘可用空间。
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+# 界面测试台（`#[gpui_kit::test]`）：在无头窗口里渲染真实界面、按 id 点元素、断言状态。
+gpui-kit = { version = "1.0.0", features = ["test-support"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+
+# gpui-kit 官方要求：debug 构建下这些依赖不做优化会导致界面明显卡顿。
+# 数据层的加解密与 SQLite 扫描同样需要优化，否则 600MB 级别的本地库读取会变成数十秒。
+[profile.dev]
+debug = "limited"
+
+[profile.dev.package]
+gpui-kit = { opt-level = 3 }
+gpui-kit-assets = { opt-level = 3 }
+gpui-component = { opt-level = 3 }
+gpui-base = { opt-level = 3 }
+gpui-fast = { opt-level = 3 }
+gpui = { opt-level = 3 }
+gpui-macros = { opt-level = 3 }
+gpui-fast-macros = { opt-level = 3 }
+gpui-pre-macros = { opt-level = 3 }
+gpui_platform = { opt-level = 3 }
+gpui_renderer_wgpu = { opt-level = 3 }
+gpui_sum_tree = { opt-level = 3 }
+gpui_scheduler = { opt-level = 3 }
+resvg = { opt-level = 3 }
+cosmic-text = { opt-level = 3 }
+taffy = { opt-level = 3 }
+ttf-parser = { opt-level = 3 }
+aes = { opt-level = 3 }
+md-5 = { opt-level = 3 }
+pbkdf2 = { opt-level = 3 }
+sha1 = { opt-level = 3 }
+rusqlite = { opt-level = 3 }
+libsqlite3-sys = { opt-level = 3 }
+crc32fast = { opt-level = 3 }
+serde_json = { opt-level = 3 }
+tree-sitter = { opt-level = 3 }
+tree-sitter-json = { opt-level = 3 }
